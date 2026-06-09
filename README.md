@@ -248,6 +248,44 @@ var_dump(
 );
 ``` 
 
+### Maintaining provisionning data
+
+Bundled reference data lives in `src/XML/{lang}_xml_provisionning.zip` and is read by `Provisionning.php`.
+
+To refresh all locales from Spartoo live URLs:
+
+```bash
+php scripts/update-provisionning-zips.php
+php scripts/verify-provisionning-zips.php
+```
+
+Update a subset of languages only:
+
+```bash
+php scripts/update-provisionning-zips.php fr en de
+```
+
+Remove stray `*.xml` files from `src/XML/` (only zip files belong in the repo):
+
+```bash
+php scripts/update-provisionning-zips.php --clean-only
+```
+
+### Format / backward compatibility
+
+Generated zips match what `Provisionning.php` expects:
+
+- Path: `src/XML/{lang}_xml_provisionning.zip`
+- Single entry inside the zip: `{lang}_xml_provisionning.xml`
+- XML root: `<attributs>` with UTF-8 declaration, LF line endings, no BOM
+- Required sections: `products_sex`, `colors`, `compositions`, `categories`, `extra_info`, `orders_status`, `returns_status`, `sizes`, `languages`, `currencies`, `invoice_types`
+
+`verify-provisionning-zips.php` rejects downloads that do not match this structure. Spartoo’s live feed may omit `<selections>` (present in older bundled files); that is logged as a warning — `getSelections()` then returns an empty list, which matches Spartoo’s current reference data.
+
+After updating, commit `src/XML/`, bump the package version in `CHANGELOG`, tag a release, then run `composer update nhupham-commonservices/spartoo` in consuming apps.
+
+Requires PHP **ext-zip** and **ext-simplexml**.
+
 ## License
 
 The package is licensed under the MIT license. See [License File](https://github.com/debuss/spartoo/blob/master/LICENSE.md) for more information.
