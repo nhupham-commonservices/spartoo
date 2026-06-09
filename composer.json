@@ -1,5 +1,6 @@
 {
   "name": "nhupham-commonservices/spartoo",
+  "version": "1.0.8",
   "description": "A wrapper for the Spartoo API.",
   "minimum-stability": "stable",
   "license": "MIT",

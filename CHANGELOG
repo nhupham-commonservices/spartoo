@@ -1,6 +1,9 @@
 1.0.6
 Updated: Remove color_id and product_color from the required list.
 
-
 1.0.7
 Updated: Discount start/end date can be null
+
+1.0.8
+Added: provisionning update/verify scripts.
+Updated: refreshed src/XML provisionning zips for all 15 locales from Spartoo live.
