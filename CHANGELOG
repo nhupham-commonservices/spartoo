@@ -7,3 +7,7 @@ Updated: Discount start/end date can be null
 1.0.8
 Added: provisionning update/verify scripts.
 Updated: refreshed src/XML provisionning zips for all 15 locales from Spartoo live.
+
+1.0.9
+Fixed: provisionning getters return [] when XML sections or child nodes are absent (e.g. removed <selections> in Spartoo live feed).
+Fixed: getCategories() handles missing <genders>; getSizes() handles missing <restrictions>.
