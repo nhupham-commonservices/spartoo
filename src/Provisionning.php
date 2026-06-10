@@ -81,13 +81,29 @@ class Provisionning
     }
 
     /**
+     * Safely iterate provisionning list nodes (missing sections yield nothing).
+     *
+     * @return Generator<SimpleXMLElement>
+     */
+    private function iterateSection(string $section, string $item)
+    {
+        if (!isset($this->xml->{$section}->{$item})) {
+            return;
+        }
+
+        foreach ($this->xml->{$section}->{$item} as $node) {
+            yield $node;
+        }
+    }
+
+    /**
      * @return array[]
      */
     public function getProductsSex()
     {
         $products_sex = [];
 
-        foreach ($this->xml->products_sex->product_sex as $product_sex) {
+        foreach ($this->iterateSection('products_sex', 'product_sex') as $product_sex) {
             $products_sex[] = (array)$product_sex;
         }
 
@@ -101,7 +117,7 @@ class Provisionning
     {
         $colors = [];
 
-        foreach ($this->xml->colors->color as $color) {
+        foreach ($this->iterateSection('colors', 'color') as $color) {
             $colors[] = [
                 'code' => (string)$color->code,
                 'name' => (string)$color->name,
@@ -118,7 +134,7 @@ class Provisionning
     {
         $compositions = [];
 
-        foreach ($this->xml->compositions->composition as $composition) {
+        foreach ($this->iterateSection('compositions', 'composition') as $composition) {
             $compositions[] = (array)$composition;
         }
 
@@ -132,14 +148,14 @@ class Provisionning
     {
         $categories = [];
 
-        foreach ($this->xml->categories->categorie as $category) {
+        foreach ($this->iterateSection('categories', 'categorie') as $category) {
             $categories[] = [
                 'code' => (string)$category->code,
                 'name' => (string)$category->name,
                 'product_type' => (string)$category->product_type,
                 'product_type_name' => (string)$category->product_type_name,
                 'macro_category' => (string)$category->macro_category,
-                'genders' => (array)$category->genders->gender
+                'genders' => isset($category->genders->gender) ? (array)$category->genders->gender : [],
             ];
         }
 
@@ -153,7 +169,7 @@ class Provisionning
     {
         $selections = [];
 
-        foreach ($this->xml->selections->selection as $selection) {
+        foreach ($this->iterateSection('selections', 'selection') as $selection) {
             $selections[] = (array)$selection;
         }
 
@@ -167,7 +183,7 @@ class Provisionning
     {
         $infos = [];
 
-        foreach ($this->xml->extra_info->info as $info) {
+        foreach ($this->iterateSection('extra_info', 'info') as $info) {
             $infos[] = (array)$info;
         }
 
@@ -181,7 +197,7 @@ class Provisionning
     {
         $statuses = [];
 
-        foreach ($this->xml->orders_status->status as $status) {
+        foreach ($this->iterateSection('orders_status', 'status') as $status) {
             $statuses[] = (array)$status;
         }
 
@@ -195,7 +211,7 @@ class Provisionning
     {
         $statuses = [];
 
-        foreach ($this->xml->returns_status->status as $status) {
+        foreach ($this->iterateSection('returns_status', 'status') as $status) {
             $statuses[] = (array)$status;
         }
 
@@ -209,12 +225,14 @@ class Provisionning
     {
         $sizes = [];
 
-        foreach ($this->xml->sizes->size as $size) {
+        foreach ($this->iterateSection('sizes', 'size') as $size) {
             $sizes[] = array_filter([
                 'size_name' => (string)$size->size_name,
                 'products_type_id' => (string)$size->products_type_id,
                 'products_type_name' => (string)$size->products_type_name,
-                'restrictions' => $size->restrictions->count() ? (array)$size->restrictions->products_style : null
+                'restrictions' => (isset($size->restrictions) && $size->restrictions->count())
+                    ? (array)$size->restrictions->products_style
+                    : null,
             ]);
         }
 
@@ -226,9 +244,7 @@ class Provisionning
      */
     public function getSizesGenerator()
     {
-        foreach ($this->xml->sizes->size as $size) {
-            yield $size;
-        }
+        yield from $this->iterateSection('sizes', 'size');
     }
 
     /**
@@ -258,7 +274,7 @@ class Provisionning
     {
         $languages = [];
 
-        foreach ($this->xml->languages->language as $language) {
+        foreach ($this->iterateSection('languages', 'language') as $language) {
             $languages[] = (string)$language->code;
         }
 
@@ -272,7 +288,7 @@ class Provisionning
     {
         $currencies = [];
 
-        foreach ($this->xml->currencies->currency as $currency) {
+        foreach ($this->iterateSection('currencies', 'currency') as $currency) {
             $currencies[] = [
                 'name' => (string)$currency->name,
                 'code' => (string)$currency->code
@@ -289,7 +305,7 @@ class Provisionning
     {
         $types = [];
 
-        foreach ($this->xml->invoice_types->lib as $type) {
+        foreach ($this->iterateSection('invoice_types', 'lib') as $type) {
             $types[] = [
                 'lib_id' => (string)$type->lib_id,
                 'lib_name' => (string)$type->lib_name
